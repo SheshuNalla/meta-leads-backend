@@ -1,5 +1,6 @@
 
 import { createLead } from './leads.repository'
+import { sendNewLeadNotification } from '../whatsapp/whatsapp.service'
 
 const GRAPH_API_VERSION = 'v27.0'
 
@@ -73,9 +74,28 @@ export async function syncMetaLead(leadgenId: string) {
     throw new Error('Lead name is missing from Meta lead data')
   }
 
-  return createLead({
+  // 1. Save the lead in the database
+  const savedLead = await createLead({
     name,
     email,
     phone,
   })
+
+  console.log('Meta lead saved successfully')
+
+  // 2. Notify the customer on WhatsApp
+  try {
+    await sendNewLeadNotification({
+      name: savedLead.name,
+      email: savedLead.email,
+      phone: savedLead.phone,
+      campaignName: 'Meta Ads Campaign',
+    })
+
+    console.log('WhatsApp notification sent successfully')
+  } catch (error) {
+    console.error('WhatsApp notification failed:', error)
+  }
+
+  return savedLead
 }

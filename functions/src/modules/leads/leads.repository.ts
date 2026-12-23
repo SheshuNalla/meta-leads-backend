@@ -14,10 +14,14 @@ export async function createLead(data: {
   name: string
   email: string
   phone: string
+  source?: 'meta' | 'linkedin'
 }) {
   const [newLead] = await db
     .insert(leads)
-    .values(data)
+    .values({
+      ...data,
+      source: data.source ?? 'meta',
+    })
     .returning()
 
   return newLead

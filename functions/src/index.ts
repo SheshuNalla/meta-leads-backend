@@ -4,6 +4,7 @@ import express from 'express'
 import cors from 'cors'
 import { syncMetaLead } from './modules/leads/meta-leads.service'
 import { findAllLeads } from './modules/leads/leads.repository'
+import { syncLinkedInLead } from './modules/linkedin/linkedin.service'
 
 const app = express()
 
@@ -112,6 +113,21 @@ app.post('/webhooks/meta', async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Webhook processing failed',
+    })
+  }
+})
+app.post('/linkedin/sync', async (req, res) => {
+  try {
+    const lead = await syncLinkedInLead(req.body)
+
+    res.status(201).json({
+      message: 'LinkedIn lead saved successfully',
+      data: lead,
+    })
+  } catch (error) {
+    console.error('LinkedIn sync error:', error)
+    res.status(500).json({
+      message: 'Failed to sync LinkedIn lead',
     })
   }
 })

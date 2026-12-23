@@ -79,6 +79,7 @@ export async function syncMetaLead(leadgenId: string) {
     name,
     email,
     phone,
+    source: 'meta'
   })
 
   console.log('Meta lead saved successfully')

@@ -10,6 +10,7 @@ export const leads = pgTable('leads', {
   name: text('name').notNull(),
   email: text('email'),
   phone: text('phone'),
+  source: text('source').notNull().default('meta'),
   createdAt: timestamp('created_at', {
     withTimezone: true,
   })
